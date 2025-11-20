@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HopeCharity | Donation Tracking System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; background: #f9fafb;}
+    /* NAVBAR */
+    .navbar {
+      max-width: 1305px;
+      position: relative;
+      left: 50%; right: 50%;
+      margin-left: -50vw; margin-right: -50vw;
+      background: #1877f2;
+      box-shadow: 0 1px 18px rgba(46,65,94,0.12);
+      z-index: 10;
+      display: flex; align-items: center; padding: 0 30px; height: 74px;
+      border-radius: 0;
+    }
+    .navbar .brand {
+      font-weight: bold; color: #fff; font-size: 2.1rem; letter-spacing:0.5px;
+      margin-right: 32px;
+    }
+    .navbar ul { list-style: none; margin:0; padding:0; display:flex; align-items:center;}
+    .navbar li { margin: 0 22px; display:inline-block;}
+    .navbar a {
+      text-decoration:none; color:#e9f1fb; font-weight:600; font-size:1rem; transition:color 0.18s;
+      padding:3px 0;
+    }
+    .navbar a:hover, .navbar a.active { color: #ffd700; border-bottom:2.5px solid #ffd700;}
+    .navbar .spacer { flex:1;}
+    .navbar .logout-btn {
+      background: #003baa;
+      color: #fff;
+      border-radius: 22px;
+      padding: 8px 22px;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      margin-left:18px;
+      transition: background 0.15s;
+    }
+    .navbar .logout-btn:hover { background: #0056d6; }
+    /* HERO AND SLIDER */
+    .hero-bg {
+      max-width: 1365px; min-height: 370px; position: relative;
+      left:50%; right:50%; margin-left:-50vw; margin-right:-50vw;
+      background: linear-gradient(rgba(19,64,143,0.64),rgba(19,64,143,0.60)),
+                  url("{{ url_for('static', filename='images/home.png') }}") center/cover no-repeat;
+      box-shadow: 0 8px 32px rgba(39,68,151,0.10);
+      border-radius: 0; display: flex;
+      align-items: center; margin-bottom: 0;
+    }
+    .slider-container {
+      width: 100vw; margin: 0; padding: 0 3vw; min-height: 370px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 2;
+    }
+    .hero-slider-bar {
+      background: rgba(8,27,94,0.22);
+      border-radius: 0;
+      padding: 42px 38px 36px 38px;
+      max-width: 600px; width: 100%; text-align:center;
+      color:#fff; backdrop-filter: blur(3px);
+      transition: opacity 0.6s; opacity: 0; position: absolute;
+      left: 0; right: 0; margin: 0 auto; animation: fadein 1.1s cubic-bezier(.42,0,.77,1) both;
+      box-shadow: none;
+    }
+    .hero-slider-bar.active { opacity: 1; z-index: 3; position: relative;}
+    .slider-title {
+      font-size: 2.1rem; font-weight: 800; margin-bottom: 16px;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg,#45caff,#ffe867 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .slider-desc {
+      font-size: 1.17rem; font-weight: 400; margin-bottom: 30px; color: #f3f3f3;
+    }
+    .slider-btns {
+      margin-top: 12px; display: flex; justify-content: center; gap: 17px; flex-wrap:wrap;
+    }
+    .slider-btn {
+      background: #0056d6; color:#fff; border-radius: 0; border:none;
+      font-size: 1.09rem; padding: 12px 30px; font-weight: 700; text-decoration: none;
+      transition: background 0.18s, transform 0.13s;
+      display: inline-block; outline:none; cursor:pointer;
+    }
+    .slider-btn:hover { background: #1a5fff; transform:translateY(-2px) scale(1.05);}
+    @keyframes fadein { from { opacity: 0;} to { opacity: 1;} }
+    /* SERVICES CARDS */
+    .fullwidth-bg {
+      max-width: 100vw; position:relative; left:50%; right:50%;
+      margin-left:-50vw; margin-right:-50vw;
+      background: #1567b0; box-shadow: 0 4px 24px rgba(2,49,131,0.10);
+      padding: 40px 0 30px 0; z-index: 1; border-radius: 0;
+    }
+    .services-inner {
+      width: 100vw; display: flex; justify-content: center; margin:0; padding:0;
+    }
+    .service-card {
+      flex:1; background: #003883; color: #fff; border-radius:0;
+      box-shadow: 0 2px 12px rgb(0 0 0 / 0.13);
+      margin: 0 10px 28px 10px; padding: 32px 18px 34px 18px;
+      text-align:center; transition: box-shadow 0.24s, background 0.21s; min-width: 220px; position:relative;
+    }
+    .service-card:hover { background:#1759a2; }
+    .service-card .icon { font-size: 2.7rem; margin-bottom: 13px;}
+    .service-card .sc-title { font-size: 1.18rem; font-weight: 700; margin-bottom:7px;}
+    .service-card .sc-desc { font-size:1.05rem; margin-bottom:10px;}
+    .service-card a {
+      display:inline-block; background: #fff; color: #1671fa; font-weight:700;
+      border-radius: 22px; margin-top: 18px; padding: 8px 28px; font-size:1.11rem;
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.1); text-decoration:none;
+      transition: color 0.25s, background 0.25s;
+    }
+    .service-card a:hover { background:#1671fa; color: #fff;}
+    @media(max-width:1240px){ .services-inner { max-width:100vw; } }
+    @media(max-width:1160px){
+      .services-inner{ flex-direction:column; align-items: center; }
+      .service-card{margin:25px 10px;}
+    }
+    @media(max-width:600px){
+      .slider-title{font-size:1.13rem;}
+      .slider-desc{font-size:0.92rem;}
+      .hero-slider-bar{padding:15px 7px;}
+      .navbar .brand { font-size: 1.2rem;}
+    }
+    /* Modal */
+    .modal-article {
+      display: none; position: fixed; z-index: 99; left: 0; top:0; width: 100vw; height: 100vh;
+      background: rgba(18,22,26,0.69); align-items: center; justify-content: center;
+    }
+    .modal-article.active { display: flex; }
+    .modal-content {
+      background: #f8fbff; color: #1a2554; padding: 28px 22px;
+      border-radius: 14px; max-width: 440px; width: 96vw;
+      box-shadow: 0 4px 28px rgba(3,41,117,0.19); position:relative; text-align:left;
+    }
+    .modal-content h2 { font-size: 1.3em; margin-bottom: 14px;}
+    .close-btn {
+      position: absolute; top: 7px; right: 15px;
+      font-size: 1.6em; color: #1577c2; cursor: pointer;
+    }
+    .close-btn:hover { color: #0039a8;}
+    @media(max-width:520px){ .modal-content { padding: 12px 4px;}}
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+<nav class="navbar">
+  <span class="brand">HopeCharity</span>
+  <ul>
+    <li><a href="/" class="active">Home</a></li>
+    <li><a href="/login?role=Donor">Donor</a></li>
+    <li><a href="/login?role=Admin">Admin</a></li>
+    <li><a href="/login?role=NGO">NGO</a></li>
+    <!-- <li><a href="/logout" class="logout-btn">Logout</a></li> -->
+  </ul>
+  <span class="spacer"></span>
+</nav>
+
+  <!-- HERO SLIDER (blue theme) -->
+  <div class="hero-bg">
+    <div class="slider-container">
+      <div class="hero-slider-bar active" id="slider-bar-0">
+        <div class="slider-title">Because of your help we can bring hope</div>
+        <div class="slider-desc">Join hands to change lives—support, donate, and empower your community!</div>
+        <div class="slider-btns">
+          <a href="/login?role=Donor" class="slider-btn">Donate Now</a>
+        </div>
+      </div>
+      <div class="hero-slider-bar" id="slider-bar-1">
+        <div class="slider-title">Together, making a better tomorrow</div>
+        <div class="slider-desc">A single act of kindness can change countless futures.</div>
+        <div class="slider-btns">
+          <a href="/login?role=Donor" class="slider-btn">Donate Now</a>
+        </div>
+      </div>
+      <div class="hero-slider-bar" id="slider-bar-2">
+        <div class="slider-title">Empower communities, uplift lives</div>
+        <div class="slider-desc">Be the reason someone believes in good people.</div>
+        <div class="slider-btns">
+          <a href="/login?role=Donor" class="slider-btn">Donate Now</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const slides = [0, 1, 2];
+    let cur = 0;
+    function showSlide(idx) {
+      slides.forEach(i => {
+        document.getElementById('slider-bar-'+i).classList.remove('active');
+      });
+      document.getElementById('slider-bar-'+idx).classList.add('active');
+    }
+    setInterval(() => {
+      cur = (cur + 1) % slides.length;
+      showSlide(cur);
+    }, 4000);
+  </script>
+  <!-- SERVICE CARDS (blue theme, full width) -->
+  <div class="fullwidth-bg">
+    <div class="services-inner">
+      <div class="service-card" tabindex="0">
+        <div class="icon">💝</div>
+        <div class="sc-title">Give Donation</div>
+        <div class="sc-desc">Help children and communities thrive with support and resources.</div>
+        <a href="javascript:void(0)" onclick="openModal('article1-modal')">Read More</a>
+      </div>
+      <div class="service-card" tabindex="0">
+        <div class="icon">🧒</div>
+        <div class="sc-title">Sponsor a Child</div>
+        <div class="sc-desc">Change a child’s future by supporting nutrition and education programs.</div>
+        <a href="javascript:void(0)" onclick="openModal('article2-modal')">Read More</a>
+      </div>
+      <div class="service-card" tabindex="0">
+        <div class="icon">📊</div>
+        <div class="sc-title">View Impact</div>
+        <div class="sc-desc">See real stories, statistics, and milestones from your generosity in action.</div>
+        <a href="javascript:void(0)" onclick="openModal('article3-modal')">Read More</a>
+      </div>
+    </div>
+  </div>
+  <!-- Modal Articles -->
+  <div id="article1-modal" class="modal-article">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('article1-modal')">&times;</span>
+      <h2>Why Donate?</h2>
+      <p>Donations help us provide food, shelter, and opportunities to those in need. Every contribution makes a difference for families and children who depend on your generosity. By giving, you join a circle of hope and compassion that uplifts entire communities.</p>
+    </div>
+  </div>
+  <div id="article2-modal" class="modal-article">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('article2-modal')">&times;</span>
+      <h2>Sponsor a Child</h2>
+      <p>Your sponsorship covers essential school supplies, healthy meals, and medical care. With your support, a child can attend school, flourish, and look towards a brighter, self-reliant future. Sponsors receive updates and stories about the children they empower.</p>
+    </div>
+  </div>
+  <div id="article3-modal" class="modal-article">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('article3-modal')">&times;</span>
+      <h2>Impact Stories</h2>
+      <p>Our donors have made clean water accessible to remote villages, helped students finish their studies, and supported emergency relief in disasters. Explore inspiring case studies in our annual impact report and see the change you make possible every day.</p>
+    </div>
+  </div>
+  <script>
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    document.querySelectorAll('.modal-article').forEach(function(modal) {
+      modal.onclick = function(e) { if (e.target === modal) closeModal(modal.id);}
+    });
+  </script>
+</body>
+</html>

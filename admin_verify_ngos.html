@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin - Verify NGOs</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<style>
+.glass-dashboard {
+  background: linear-gradient(135deg, rgba(130,180,255,0.74) 0%, rgba(255,255,255,0.71) 100%);
+  border-radius: 0px;
+  box-shadow: 0 6px 28px rgba(44,68,150,0.19);
+  padding: 38px 32px 30px 32px;
+  margin: 36px auto;
+  max-width: 1280px;
+  min-height: 70vh;
+  position: relative;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px); /* for Safari */
+  z-index: 2;
+}
+
+/* To center content and ensure spacing for sections inside glass */
+.glass-dashboard > *:not(:last-child) {
+  margin-bottom: 32px;
+}
+
+/* Example for wider/fullscreen effect */
+.glass-dashboard.fullscreen {
+  max-width: 100vw;
+  min-height: 95vh;
+  border-radius: 0;
+}
+
+/* Optional: tint overlay for dark backgrounds */
+.glass-dashboard.tint {
+  background: linear-gradient(120deg, rgba(94,166,255,0.31), rgba(245,251,255,0.82));
+}
+
+</style>
+
+
+<body>
+  <div class="glass-dashboard">
+  
+  <div class="container mt-5">
+    <h2>Pending NGO Approvals</h2>
+    {% if ngos %}
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>NGO Name</th>
+            <th>Registration Number</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ngo in ngos %}
+            <tr>
+              <td>{{ ngo.name }}</td>
+              <td>{{ ngo.registration_number }}</td>
+              <td>
+                <a href="{{ url_for('approve_ngo', ngo_id=ngo.id) }}" class="btn btn-success btn-sm">Approve</a>
+                <a href="{{ url_for('reject_ngo', ngo_id=ngo.id) }}" class="btn btn-danger btn-sm">Reject</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No NGOs to verify.</p>
+    {% endif %}
+  </div>
+ </div>
+</body>
+</html>

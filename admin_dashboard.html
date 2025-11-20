@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | HopeCharity</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: Segoe UI, Arial, sans-serif;
+            background: url("{{ url_for('static', filename='images/admin_bg.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+        }
+        .navbar {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            background: #1877f2;
+            box-shadow: 0 1px 18px rgba(46,65,94,0.12);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            height: 74px;
+            position: relative;
+            box-sizing: border-box;
+            margin: 0 !important;
+        }
+        .navbar .brand {
+            font-weight: bold;
+            color: #fff;
+            font-size: 2.1rem;
+            letter-spacing: 0.5px;
+            margin-right: 32px;
+        }
+        .navbar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+        .navbar li {
+            margin: 0 22px;
+            display: inline-block;
+        }
+        .navbar a {
+            text-decoration: none;
+            color: #e9f1fb;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: color 0.18s;
+            padding: 3px 0;
+        }
+        .navbar a:hover, .navbar a.active {
+            color: #ffd700;
+            border-bottom: 2.5px solid #ffd700;
+            background: none;
+        }
+        .navbar .spacer {
+            flex: 1;
+        }
+        .navbar .logout-btn {
+            background: #003baa;
+            color: #fff;
+            border-radius: 22px;
+            padding: 8px 22px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            margin-left: 18px;
+            transition: background 0.15s;
+        }
+        .navbar .logout-btn:hover {
+            background: #0056d6;
+        }
+        .section-blue {
+            width: 100vw;
+            background: #2575fcaa;
+            padding: 38px 0 24px 0;
+            text-align: center;
+            margin-bottom: 32px;
+            box-sizing: border-box;
+        }
+        .section-blue h1 {
+            color: white;
+            font-size: 2.0rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: 0.06em;
+        }
+        .section-blue .underline {
+            display: inline-block;
+            background: white;
+            height: 2px;
+            width: 170px;
+            border-radius: 2px;
+            margin: 0 auto;
+        }
+        .dashboard-container {
+            max-width: 1280px;
+            margin: 0 auto 40px auto;
+            padding: 20px;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stats-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(33,64,128,0.12);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeSlideUp 0.6s forwards;
+        }
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+        @keyframes fadeSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .stat-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .stat-card .label {
+            font-size: 0.95rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        .stat-card .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1877f2;
+        }
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(33,64,128,0.12);
+            height: fit-content;
+        }
+        .chart-container h3 {
+            margin-top: 0;
+            color: #1877f2;
+            font-size: 1.2rem;
+        }
+        .transaction-feed {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 18px rgba(33,64,128,0.12);
+            margin-bottom: 30px;
+        }
+        .transaction-feed h2 {
+            color: #1877f2;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #1877f2;
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.5s forwards;
+        }
+        .transaction-item:nth-child(1) { animation-delay: 0.1s; }
+        .transaction-item:nth-child(2) { animation-delay: 0.2s; }
+        .transaction-item:nth-child(3) { animation-delay: 0.3s; }
+        .transaction-item:nth-child(4) { animation-delay: 0.4s; }
+        .transaction-item:nth-child(5) { animation-delay: 0.5s; }
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        .transaction-info {
+            flex: 1;
+        }
+        .transaction-donor {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .transaction-details {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .transaction-amount {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #28a745;
+        }
+        .live-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span class="brand">HopeCharity</span>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('admin_dashboard') }}" class="active">Dashboard</a></li>
+            <li><a href="{{ url_for('admin_donor_details') }}">Donor Details</a></li>
+            <li><a href="{{ url_for('admin_ngo_details') }}">NGO Details</a></li>
+            <li><a href="{{ url_for('donation_history') }}">Donations</a></li>
+            <li><a href="{{ url_for('admin_campaigns') }}">Campaigns</a></li>
+            <li><a href="{{ url_for('admin_transactions') }}">Transactions</a></li>
+            <li><a class="logout-btn" href="{{ url_for('logout') }}">Logout</a></li>
+            <span class="spacer"></span>
+        </ul>
+    </nav>
+
+    <div class="section-blue">
+        <h1>Admin Dashboard <span class="live-badge">● LIVE</span></h1>
+        <div class="underline"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="dashboard-grid">
+            <div class="stats-column">
+                <div class="stat-card">
+                    <div class="icon">👥</div>
+                    <div class="label">Total Donors</div>
+                    <div class="value" id="donor-count">0</div>
+                </div>
+                 <div class="stat-card">
+                    <div class="icon">💰</div>
+                    <div class="label">Total Donations</div>
+                    <div class="value">₹<span id="total-donations">0</span></div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">🏢</div>
+                    <div class="label">Total NGOs</div>
+                    <div class="value" id="ngo-count">0</div>
+                </div>
+               
+                <div class="stat-card">
+                    <div class="icon">📊</div>
+                    <div class="label">Active Campaigns</div>
+                    <div class="value" id="campaign-count">0</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Monthly Donations Trend</h3>
+                <canvas id="donationsChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+
+        <div class="transaction-feed">
+            <h2>Recent Transactions</h2>
+            {% if recent_transactions %}
+                {% for txn in recent_transactions[:5] %}
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <div class="transaction-donor">
+                            {{ txn.donor_name or 'Anonymous' }} → {{ txn.ngo_name or 'General Fund' }}
+                        </div>
+                        <div class="transaction-details">
+                            {{ txn.campaign_name or 'No campaign' }} | {{ txn.date.strftime('%d-%m-%Y %I:%M %p') if txn.date else 'N/A' }}
+                        </div>
+                    </div>
+                    <div class="transaction-amount">
+                        ₹{{ txn.amount }}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align:center; color:#888;">No recent transactions.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function animateValue(id, start, end, duration) {
+            if (start === end) return;
+            var range = end - start;
+            var current = start;
+            var increment = end > start ? 1 : -1;
+            var stepTime = Math.abs(Math.floor(duration / range));
+            var obj = document.getElementById(id);
+            if (!obj) return;
+            var timer = setInterval(function() {
+                current += increment;
+                obj.textContent = current;
+                if (current == end) {
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            var donorCount = {{ total_donors if total_donors else 0 }};
+            var ngoCount = {{ total_ngos if total_ngos else 0 }};
+            var totalDonations = {{ total_donation_amount if total_donation_amount else 0 }};
+            var campaignCount = {{ active_campaigns if active_campaigns else 0 }};
+
+            animateValue("donor-count", 0, donorCount, 1200);
+            animateValue("ngo-count", 0, ngoCount, 1200);
+            animateValue("total-donations", 0, totalDonations, 0.000001);
+            animateValue("campaign-count", 0, campaignCount, 1200);
+
+            const ctx = document.getElementById('donationsChart').getContext('2d');
+            const donationsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: {{ donation_labels|tojson if donation_labels else '[]'|safe }},
+                    datasets: [{
+                        label: 'Donations (₹)',
+                        data: {{ donation_amounts|tojson if donation_amounts else '[]'|safe }},
+                        backgroundColor: 'rgba(37, 117, 252, 0.2)',
+                        borderColor: 'rgba(37, 117, 252, 1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: 'rgba(37, 117, 252, 1)',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

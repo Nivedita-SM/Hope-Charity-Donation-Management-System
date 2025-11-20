@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+    <title>Ngo Verification</title>
+
+<body>
+    
+
+<div class="container mt-5">
+  <h2>NGO Verification Requests</h2>
+  {% if ngos %}
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>ID</th><th>Name</th><th>Registration Number</th><th>City</th><th>Verified</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ngo in ngos %}
+      <tr>
+        <td>{{ ngo.id }}</td>
+        <td>{{ ngo.name }}</td>
+        <td>{{ ngo.registration_number }}</td>
+        <td>{{ ngo.city }}</td>
+        <td>{{ 'Yes' if ngo.verified else 'No' }}</td>
+        <td>
+          {% if not ngo.verified %}
+          <a href="{{ url_for('approve_ngo', ngo_id=ngo.id) }}" class="btn btn-success btn-sm">Approve</a>
+          {% else %}
+          <span class="text-success">Approved</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No NGO requests to verify.</p>
+  {% endif %}
+</div>
+</body>
+</html>

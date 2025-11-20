@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Donor Dashboard | HopeCharity</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; min-height:100vh;
+      background:linear-gradient(120deg,#f7fbfd 0,#e2ebfa 85%);
+      overflow-x:hidden;
+    }
+    .background-photo {
+      position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:0;
+      background:url('/static/images/health.png') no-repeat center center/cover;
+      filter:brightness(0.71) blur(2.5px);
+      pointer-events:none;
+    }
+    .navbar {
+      max-width: 1305px; position: relative; left: 50%; right: 50%;
+      margin-left: -50vw; margin-right: -50vw;
+      background: #1877f2; box-shadow: 0 1px 18px rgba(46,65,94,0.12); z-index: 10;
+      display: flex; align-items: center; padding: 0 30px; height: 74px; border-radius: 0;
+    }
+    .navbar .brand {
+      font-weight: bold; color: #fff; font-size: 2.1rem; letter-spacing: 0.5px; margin-right: 32px;
+    }
+    .navbar ul {
+      list-style: none; margin: 0; padding: 0; display: flex; align-items: center;
+    }
+    .navbar li {
+      margin: 0 22px; display: inline-block;
+    }
+    .navbar a {
+      text-decoration: none; color: #e9f1fb; font-weight: 600; font-size: 1rem; transition: color 0.18s; padding: 3px 0;
+    }
+    .navbar a:hover,
+    .navbar a.active {
+      color: #ffd700; border-bottom: 2.5px solid #ffd700;
+    }
+    .navbar .spacer { flex:1; }
+    .navbar .logout-btn {
+      background: #003baa; color: #fff; border-radius: 22px; padding: 8px 22px; font-weight: 600;
+      text-transform: uppercase; font-size: 1rem; border: none; transition: background 0.2s;
+    }
+    .navbar .logout-btn:hover { background: #00216b; }
+    .glass-content { position: relative; z-index: 2; width: 100vw; min-height: 100vh; padding-bottom: 48px; }
+    .content-glass {
+      background: linear-gradient(135deg, rgba(130,182,255,0.15) 0, rgba(230,245,255,0.16) 100%, #fff 81%);
+      margin: 44px auto 38px auto; padding: 34px 46px 28px 38px; position: relative; max-width: 1280px;
+      border-radius: 32px; box-shadow: 0 8px 38px #11408027; backdrop-filter: blur(6px);
+    }
+    /* Welcome Message - Bold and Highlighted */
+    .typing-banner {
+      width:100%; margin:0 auto 26px auto; padding:20px 34px;
+      background:linear-gradient(90deg, #1877f2 0%, #2d88ff 100%);
+      color:#ffffff; font-size:1.45rem; border-radius:12px;
+      font-weight:800; text-align:center; box-shadow:0 8px 24px #4a8cff4d;
+      min-height:65px; letter-spacing:.6px; z-index:2;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    /* Unified Subtle Stat Cards */
+    .dashboard-row {
+      display: flex; flex-wrap: wrap; gap: 36px 18px; justify-content: center; margin-bottom: 16px;
+    }
+    .dashboard-card {
+      border-radius:18px;
+      box-shadow:0 8px 34px rgba(74,140,255,0.18);
+      min-width:200px; padding:1.6rem 1.3rem 1.3rem 1.3rem; text-align:center;
+      animation:fadeInUp .97s; position:relative; flex:1 1 230px; max-width:310px;
+      transition:box-shadow .23s,transform .21s; border:2px solid rgba(74,140,255,0.25);
+      font-family:'Segoe UI',Arial,sans-serif; font-weight:700;
+      background:linear-gradient(135deg, rgba(74,140,255,0.85) 0%, rgba(100,170,255,0.90) 100%);
+      color:#ffffff;
+      text-shadow:0 1px 10px rgba(36,108,219,0.4);
+    }
+    .dashboard-card:hover {
+      box-shadow:0 12px 42px rgba(74,140,255,0.35);
+      transform:translateY(-8px) scale(1.04);
+    }
+    .dashboard-card .icon {font-size:2.5rem; opacity:.97;}
+    .dashboard-card .stat-value {font-size:2.1rem; font-weight:900; margin:11px 0 8px 0;}
+    .dashboard-card .stat-label {font-size:1.09rem; font-weight:700; letter-spacing:.5px;}
+    /* Notification banner */
+    .short-notification {
+      background: linear-gradient(90deg, #ffd700e6 8%, #ffe781c4 100%);
+      color: #0d2658; font-size: 1.18rem; font-weight: 600;
+      padding: 11px 30px; margin-bottom: 22px; border-radius: 9px;
+      box-shadow: 0 2px 12px #96cbff1f; text-align: center; letter-spacing: 0.5px;
+    }
+    /* Ongoing Campaigns as Featured Tiles */
+    .featured-campaigns-row {
+      display: flex; gap: 28px; flex-wrap: wrap; justify-content: center;
+    }
+    .featured-campaign {
+      border-radius: 15px; box-shadow: 0 7px 23px #4586c837;
+      min-width: 260px; max-width: 340px; padding: 24px 20px 16px 20px; margin-bottom: 18px;
+      border: 2px solid #0077FF33; text-align: left; position: relative;
+      background:linear-gradient(110deg,#f6a42b 0,#ffdd63 100%);
+      color:#223134; font-family:'Segoe UI',Arial,sans-serif; font-weight:700;
+      text-shadow:0 1px 8px #fabd235b;
+      transition: box-shadow .22s, transform .24s;
+    }
+    .featured-campaign:hover {
+      box-shadow: 0 10px 32px #378dfc42;
+      transform: translateY(-7px) scale(1.03);
+      border-color: #f4c655;
+    }
+    .featured-campaign-title {color: #ba5c00;font-size: 1.18rem;font-weight: 700;letter-spacing:.2px; margin-bottom: 8px;}
+    .featured-campaign-details {font-size:.96em;color: #875600;margin-bottom:12px; line-height: 1.6;}
+    /* Fixed Progress Bar */
+    .progress-bar {
+      background:#d4e9fc; border-radius:8px; width:100%; height:28px; margin:12px 0 4px 0; position: relative;
+      overflow: hidden;
+    }
+    .progress-bar-inner {
+      background: linear-gradient(90deg,#1994ec 0%,#1286ea 100%); 
+      border-radius:8px; 
+      height:100%; 
+      min-width:5%;
+      transition: width .8s cubic-bezier(.4,.3,.1,.99); 
+      color:#fff; 
+      font-weight:700;
+      font-size:0.85em; 
+      padding:0 8px;
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .progress-bar-label {
+      position:absolute; 
+      right:8px; 
+      top:-20px; 
+      font-size:0.95em; 
+      color:#2378db; 
+      font-weight:700;
+      letter-spacing:.2px;
+      background: rgba(255,255,255,0.9);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    /* Recent Donations */
+    .recent-donations ul{list-style:none; margin:0; padding:0;}
+    .recent-donations li {
+      margin-bottom:7px;
+      background:linear-gradient(108deg,#e2fa6b 0%,#bdf8a8 100%);
+      padding:12px 20px; border-radius:10px; box-shadow:0 1px 7px #b3e56959;
+      color:#255410;font-weight:600;
+      font-family:'Segoe UI',Arial,sans-serif;
+      text-shadow:0 1px 6px #b9d98e78;
+    }
+    /* Responsive adjustments */
+    @media(max-width:1000px){
+      .dashboard-row, .featured-campaigns-row{flex-direction:column;gap:13px;}
+      .content-glass{padding:18px 5vw;}
+    }
+    @media(max-width:650px){
+      .dashboard-card{min-width:175px;}
+      .content-glass{padding:8px 0vw;}
+    }
+    @keyframes fadeInUp {0%{opacity:0;transform:translateY(30px);}100%{opacity:1;transform:translateY(0);}}
+  </style>
+
+</head>
+<body>
+  <div class="background-photo"></div>
+  <nav class="navbar navbar-expand-lg">
+    <span class="brand">HopeCharity</span>
+    <ul class="nav" style="gap:18px;margin-bottom:0;">
+      <li class="nav-item"> <a class="nav-link" href="{{ url_for('home') }}">HOME</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('donate') }}">Donate</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('donor_active_campaigns') }}">Active Campaigns</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('donation_request') }}">Donation Request</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('donor_transactions') }}">My Donations</a></li>
+      <li class="spacer"></li>
+      <li class="nav-item"><a class="logout-btn btn" href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+  <div class="glass-content">
+    <div class="content-glass">
+      <div class="typing-banner">
+        <span id="typed-message"></span>
+      </div>
+      <!-- Notification to visit campaigns -->
+      <div class="short-notification">
+        Your contributions matter! Visit the <b>Campaigns</b> section to explore and support ongoing causes.
+      </div>
+      <!-- Statistics Cards -->
+      <div class="dashboard-row">
+        <div class="dashboard-card">
+          <div class="icon">💸</div>
+          <div class="stat-label">Total Donated</div>
+          <div class="stat-value">₹{{ total_donated }}</div>
+        </div>
+        <div class="dashboard-card">
+          <div class="icon">✅</div>
+          <div class="stat-label">Completed Campaigns</div>
+          <div class="stat-value">{{ completed_campaigns }}</div>
+        </div>
+        <div class="dashboard-card">
+          <div class="icon">📅</div>
+          <div class="stat-label">Donations This Month</div>
+          <div class="stat-value">{{ donations_this_month }}</div>
+        </div>
+        <div class="dashboard-card">
+          <div class="icon">🌍</div>
+          <div class="stat-label">NGOs Supported</div>
+          <div class="stat-value">{{ supported_ngos }}</div>
+        </div>
+      </div>
+      <!-- Ongoing Campaigns as Featured Tiles -->
+      <div class="mt-4" style="margin-bottom: 24px">
+        <h4 class="mb-3" style="color:#165ca6;font-weight:700;">Ongoing Featured Campaigns</h4>
+        <div class="featured-campaigns-row">
+          {% for camp in ongoing_campaigns_list %}
+          <div class="featured-campaign">
+            <div class="featured-campaign-title">{{ camp.name }}</div>
+            <div class="featured-campaign-details">
+              <b>{{ camp.ngo_name }}</b><br>
+              Ends: {{ camp.end_date.strftime("%d-%m-%Y") }}<br>
+              Goal: ₹{{ camp.goal_amount }}
+            </div>
+            <div class="progress-bar">
+              <div class="progress-bar-inner" style="width:{{ camp.progress_percent }}%">
+                {{ (camp.raised_amount or 0) | round(0) }} / {{ (camp.goal_amount or 0) | round(0) }}
+              </div>
+              <span class="progress-bar-label">{{ camp.progress_percent }}%</span>
+            </div>
+          </div>
+          {% else %}
+          <div class="featured-campaign" style="color:#8ca4cc;">
+            No active campaigns at this time.
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <!-- Recent Donations Feed (No Images) -->
+      <div style="margin-bottom:26px;">
+        <h4 class="mb-3" style="color:#165ca6;font-weight:700;">Recent Donations</h4>
+        <ul class="recent-donations">
+          {% for donation, campaign_name, ngo_name, campaign_img in recent_donations %}
+          <li>
+            <b style="color:#1999ea;">₹{{ donation.amount }}</b> to <span style="color:#125fdc;font-weight:700;">{{ ngo_name }}</span>
+            {% if campaign_name %}<span style="color:#10a24d;"> for {{ campaign_name }}</span>{% endif %}
+            <span style="display:block;font-size:0.93em;">on {{ donation.date.strftime("%d-%m-%Y") }}</span>
+          </li>
+          {% else %}
+          <li style="color:#8ca4cc;">No recent donations to show.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Typing effect for welcome
+    document.addEventListener("DOMContentLoaded", function() {
+      var typedElem = document.getElementById("typed-message");
+      var text = "Welcome, {{ current_user.Name }}! Let's do something impactful today. 💙";
+      var i = 0, speed = 56;
+      function typeWriter(){
+        if (i < text.length){
+          typedElem.textContent += text.charAt(i);
+          i++;
+          setTimeout(typeWriter,speed);
+        }
+      }
+      if(typedElem){typeWriter();}
+    });
+  </script>
+</body>
+</html>
+

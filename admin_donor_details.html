@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Donor Details | HopeCharity</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: Segoe UI, Arial, sans-serif;
+            background: url("{{ url_for('static', filename='images/admin_bg.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+        }
+        /* NAVBAR - matching dashboard */
+        .navbar {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            background: #1877f2;
+            box-shadow: 0 1px 18px rgba(46,65,94,0.12);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            height: 74px;
+            position: relative;
+            box-sizing: border-box;
+            margin: 0 !important;
+        }
+        .navbar .brand {
+            font-weight: bold;
+            color: #fff;
+            font-size: 2.1rem;
+            letter-spacing: 0.5px;
+            margin-right: 32px;
+        }
+        .navbar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+        .navbar li {
+            margin: 0 22px;
+            display: inline-block;
+        }
+        .navbar a {
+            text-decoration: none;
+            color: #e9f1fb;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: color 0.18s;
+            padding: 3px 0;
+        }
+        .navbar a:hover, .navbar a.active {
+            color: #ffd700;
+            border-bottom: 2.5px solid #ffd700;
+            background: none;
+        }
+        .navbar .spacer {
+            flex: 1;
+        }
+        .navbar .logout-btn {
+            background: #003baa;
+            color: #fff;
+            border-radius: 22px;
+            padding: 8px 22px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            margin-left: 18px;
+            transition: background 0.15s;
+        }
+        .navbar .logout-btn:hover {
+            background: #0056d6;
+        }
+        .section-blue {
+            background: #2575fcaa;
+            padding: 38px 0 24px 0;
+            text-align: center;
+            margin-bottom: 32px;
+            animation: fadeSlideIn 0.7s cubic-bezier(.59,1.25,.41,1) forwards;
+            opacity: 0;
+            transform: translateY(-20px) scale(0.98);
+        }
+        @keyframes fadeSlideIn {
+            0% { opacity: 0; transform: translateY(-60px) scale(0.8); }
+            80% { opacity: 1; transform: translateY(10px) scale(1.04); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .section-blue h1 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: 0.06em;
+        }
+        .section-blue .underline {
+            display: inline-block;
+            background: white;
+            height: 2px;
+            width: 170px;
+            border-radius: 2px;
+            margin: 0 auto;
+        }
+        .table-container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            box-shadow: 0 5px 18px rgba(33,64,128,0.13);
+            animation: fadeSlideIn 0.7s ease forwards;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+        }
+        th, td {
+            padding: 12px 18px;
+            border: 1px solid #e1e1e1;
+            text-align: left;
+        }
+        th {
+            background-color: #2575fc;
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover {
+            background-color: #f0faff;
+        }
+        .alert {
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <span class="brand">HopeCharity</span>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin_donor_details') }}" class="active">Donor Details</a></li>
+            <li><a href="{{ url_for('admin_ngo_details') }}">NGO Details</a></li>
+            <li><a href="{{ url_for('donation_history') }}">Donations</a></li>
+            <li><a href="{{ url_for('admin_campaigns') }}">Campaigns</a></li>
+            <li><a href="{{ url_for('admin_transactions') }}">Transactions</a></li>
+            <li><a class="logout-btn" href="{{ url_for('logout') }}">Logout</a></li>
+            <span class="spacer"></span>
+        </ul>
+    </nav>
+
+    <div class="section-blue">
+        <h1>Donor Details</h1>
+        <div class="underline"></div>
+    </div>
+
+    <div class="table-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>Role</th>
+                    <th>Verified</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for donor in donors %}
+                <tr>
+                    <td>{{ donor.Name }}</td>
+                    <td>{{ donor.email }}</td>
+                    <td>{{ donor.address }}</td>
+                    <td>{{ donor.role }}</td>
+                    <td>{{ 'Yes' if donor.verified else 'No' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

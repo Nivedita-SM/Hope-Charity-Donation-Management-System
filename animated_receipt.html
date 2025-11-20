@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Animated Donation Receipt</title>
+<style>
+  body {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #b3cfff, #668cff);
+    margin: 0;
+    padding: 2rem;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .receipt {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    padding: 2.5rem 2rem 2rem 2rem;
+    width: 440px;
+    animation: fadeIn 0.7s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1 {
+    color: #3467eb;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    text-align: center;
+    position: relative;
+  }
+  h1::after {
+    content: '';
+    display: block;
+    width: 70px;
+    height: 4px;
+    background: #3467eb;
+    margin: 4px auto 0 auto;
+    border-radius: 2px;
+    animation: underlineGrow 1s;
+  }
+  .details-table {
+    width: 100%;
+    margin: 1.5rem 0;
+    border-collapse: collapse;
+  }
+  .details-table td {
+    padding: 8px 6px;
+    font-size: 1.08rem;
+    border: none;
+    color: #222;
+  }
+  .details-table td:first-child {
+    text-align: left;
+    font-weight: 500;
+    color: #3467eb;
+    width: 44%;
+    padding-right: 12px;
+  }
+  .details-table td:last-child {
+    text-align: left;
+    font-weight: 400;
+    color: #19223c;
+    width: 56%;
+    word-break: break-all;
+  }
+  .thank-you {
+    text-align: center;
+    margin-top: 25px;
+    font-size: 1.21rem;
+    font-weight: 600;
+    color: #2a2a2a;
+    animation: fadeInUp 1s 0.4s both;
+    text-shadow: 0 3px 12px #b3cfff80;
+  }
+  @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(30px);} to { opacity:1; transform:none; } }
+  @keyframes underlineGrow { from {width:0;} to {width:70px;} }
+</style>
+</head>
+<body>
+  <div class="receipt">
+    <h1>Donation Receipt</h1>
+
+    <table class="details-table">
+      <tr>
+        <td>Receipt ID:</td>
+        <td>{{ donation.id }}</td>
+      </tr>
+      <tr>
+        <td>Date:</td>
+        <td>{{ donation.date.strftime('%d-%m-%Y %H:%M') if donation.date else 'N/A' }}</td>
+      </tr>
+      <tr>
+        <td>Donor:</td>
+        <td>{{ donation.donor.Name if donation.donor else 'N/A' }}</td>
+      </tr>
+      <tr>
+        <td>NGO:</td>
+        <td>{{ donation.ngo.name if donation.ngo else 'N/A' }}</td>
+      </tr>
+      <tr>
+        <td>Amount:</td>
+        <td>₹{{ donation.amount }}</td>
+      </tr>
+      <tr>
+        <td>Payment Method:</td>
+        <td>{{ donation.payment_method if donation.payment_method else 'N/A' }}</td>
+      </tr>
+      <tr>
+        <td>Status:</td>
+        <td>{{ donation.status }}</td>
+      </tr>
+      {% if donation.message %}
+      <tr>
+        <td>Message:</td>
+        <td>{{ donation.message }}</td>
+      </tr>
+      {% endif %}
+    </table>
+
+    <div class="thank-you">
+      Thank you for your generous donation!
+    </div>
+  </div>
+</body>
+</html>

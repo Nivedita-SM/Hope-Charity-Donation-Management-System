@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Compact NGO Profile</title>
+<style>
+  body {
+    margin: 0; padding: 0; font-family: Papyrus, sans-serif; background: #f5f7fa;
+  }
+  .nav-bar {
+    width: 100vw; background: #114080; color: white; display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 56px; box-sizing: border-box; font-weight: 900; font-size: 1.7rem; letter-spacing: 0.07em;
+  }
+  .nav-links a {
+    color: white; text-decoration: none; font-weight: 100; padding: 0 12px;
+  }
+  .nav-links a:hover {
+    text-decoration: underline;
+  }
+  .section-blue {
+    background: #2575fc; text-align: center; padding: 40px 0 30px; margin-bottom: 32px;
+  }
+  .section-blue h1 {
+    color: white; font-weight: 600; letter-spacing: 0.06em; font-size: 2.2rem; margin-bottom: 6px;
+  }
+  .underline {
+    height: 2px; background: white; width: 170px; border-radius: 4px; margin: 0 auto 16px;
+  }
+  .form-container {
+    max-width: 800px; background: white; margin: auto; border-radius: 10px;
+    padding: 32px; box-shadow: 0 5px 18px rgba(33,64,128,0.13);
+    opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .form-container.visible {
+    opacity: 1; transform: none;
+  }
+  .flash-message {
+    margin-bottom: 24px; padding: 12px 16px; border-radius: 8px;
+  }
+  .flash-message.success {
+    background-color: #e1f0d3; color: #396414;
+  }
+  .flash-message.danger {
+    background-color: #ffd3d3; color: #8d1c1c;
+  }
+  form {
+    display: flex; flex-wrap: wrap; gap: 24px;
+  }
+  fieldset {
+    border: none;
+    flex: 1 1 48%;
+    min-width: 280px;
+  }
+  legend {
+    font-weight: 700;
+    color: #2575fc;
+    margin-bottom: 14px;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin: 8px 0 6px 0;
+  }
+  input, textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #bbb;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+  }
+
+  button[type="submit"] {
+  display: block;
+  width: 100%;
+  margin: 22px 0 0 0;
+  padding: 12px 0;
+  background: #2575fc;
+  color: white;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.08rem;
+  cursor: pointer;
+  box-shadow: 0 1px 6px rgba(33,64,128,0.12);
+  transition: background 0.3s;
+}
+button[type="submit"]:hover {
+  background: #114080;
+}
+.glass-dashboard {
+  background: linear-gradient(135deg, rgba(130,180,255,0.74) 0%, rgba(255,255,255,0.71) 100%);
+  border-radius: 0px;
+  box-shadow: 0 6px 28px rgba(44,68,150,0.19);
+  padding: 38px 32px 30px 32px;
+  margin: 36px auto;
+  max-width: 1280px;
+  min-height: 70vh;
+  position: relative;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px); /* for Safari */
+  z-index: 2;
+}
+
+/* To center content and ensure spacing for sections inside glass */
+.glass-dashboard > *:not(:last-child) {
+  margin-bottom: 32px;
+}
+
+/* Example for wider/fullscreen effect */
+.glass-dashboard.fullscreen {
+  max-width: 100vw;
+  min-height: 95vh;
+  border-radius: 0;
+}
+
+/* Optional: tint overlay for dark backgrounds */
+.glass-dashboard.tint {
+  background: linear-gradient(120deg, rgba(94,166,255,0.31), rgba(245,251,255,0.82));
+}
+
+
+
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <div>DONATION TRACKING SYSTEM - NGO PROFILE</div>
+  <nav class="nav-links">
+    <a href="{{ url_for('ngo_dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </nav>
+</div>
+
+<div class="glass-dashboard">
+
+<div class="section-blue">
+  <h1>Complete Your NGO Profile</h1>
+  <div class="underline"></div>
+</div>
+
+<div class="form-container" id="profileForm">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash-message {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('ngo_profile') }}">
+    <fieldset>
+      <legend>General Information</legend>
+      <label for="name">NGO Name</label>
+      <input type="text" name="name" id="name" value="{{ profile.name if profile else '' }}" required />
+
+      <label for="registration_number">Registration Number</label>
+      <input type="text" name="registration_number" id="registration_number" value="{{ profile.registration_number if profile else '' }}" required />
+
+      <label for="year_established">Year Established</label>
+      <input type="number" name="year_established" id="year_established" min="1900" max="2099" value="{{ profile.year_established if profile else '' }}" required />
+
+      <label for="state">State</label>
+      <input type="text" name="state" id="state" value="{{ profile.state if profile else '' }}" required />
+
+      <label for="description">Description / Mission</label>
+      <textarea name="description" id="description" rows="5" required>{{ profile.description if profile else '' }}</textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Contact & Bank Info</legend>
+      <label for="office_address">Office Address</label>
+      <textarea name="office_address" id="office_address" rows="3" required>{{ profile.office_address if profile else '' }}</textarea>
+
+      <label for="city">City</label>
+      <input type="text" name="city" id="city" value="{{ profile.city if profile else '' }}" required />
+
+      <label for="pincode">PIN Code</label>
+      <input type="text" name="pincode" id="pincode" pattern="[0-9]{6}" maxlength="6" value="{{ profile.pincode if profile else '' }}" required />
+
+      <label for="phone">Phone Number</label>
+      <input type="text" name="phone" id="phone" pattern="[0-9]{10}" maxlength="10" value="{{ profile.phone if profile else '' }}" required placeholder="10-digit phone number" />
+
+      <label for="website">Website URL (Optional)</label>
+      <input type="url" name="website" id="website" value="{{ profile.website if profile else '' }}" />
+
+      <label for="bank_name">Bank Name</label>
+      <input type="text" name="bank_name" id="bank_name" value="{{ profile.bank_name if profile else '' }}" />
+
+      <label for="account_number">Account Number</label>
+      <input type="text" name="account_number" id="account_number" value="{{ profile.account_number if profile else '' }}" />
+
+      <label for="ifsc_code">IFSC Code</label>
+      <input type="text" name="ifsc_code" id="ifsc_code" value="{{ profile.ifsc_code if profile else '' }}" />
+
+      <label for="branch_name">Branch Name</label>
+      <input type="text" name="branch_name" id="branch_name" value="{{ profile.branch_name if profile else '' }}" />
+    </fieldset>
+
+  <button type="submit">Submit Profile for Approval</button>
+  </form>
+</div>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('profileForm');
+    setTimeout(() => form.classList.add('visible'), 150);
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Campaigns | HopeCharity</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: Segoe UI, Arial, sans-serif;
+            background: url("{{ url_for('static', filename='images/admin_bg.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+        }
+        .navbar {
+            width: 100vw !important;
+            max-width: 100vw !important;
+            background: #1877f2;
+            box-shadow: 0 1px 18px rgba(46,65,94,0.12);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            height: 74px;
+            position: relative;
+            box-sizing: border-box;
+            margin: 0 !important;
+        }
+        .navbar .brand {
+            font-weight: bold;
+            color: #fff;
+            font-size: 2.1rem;
+            letter-spacing: 0.5px;
+            margin-right: 32px;
+        }
+        .navbar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+        .navbar li {
+            margin: 0 22px;
+            display: inline-block;
+        }
+        .navbar a {
+            text-decoration: none;
+            color: #e9f1fb;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: color 0.18s;
+            padding: 3px 0;
+        }
+        .navbar a:hover, .navbar a.active {
+            color: #ffd700;
+            border-bottom: 2.5px solid #ffd700;
+            background: none;
+        }
+        .navbar .spacer {
+            flex: 1;
+        }
+        .navbar .logout-btn {
+            background: #003baa;
+            color: #fff;
+            border-radius: 22px;
+            padding: 8px 22px;
+            font-weight: 700;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            margin-left: 18px;
+            transition: background 0.15s;
+        }
+        .navbar .logout-btn:hover {
+            background: #0056d6;
+        }
+        .section-blue {
+            background: #2575fcaa;
+            padding: 38px 0 24px 0;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .section-blue h1 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .underline {
+            width: 170px;
+            height: 2px;
+            background: white;
+            margin: 0 auto;
+            border-radius: 2px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 24px;
+        }
+        .campaign-card {
+            background: white;
+            box-shadow: 0 5px 18px rgba(33,64,128,0.13);
+            padding: 20px 26px;
+            border-radius: 10px;
+            margin-bottom: 28px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .campaign-card.visible {
+            opacity: 1;
+            transform: none;
+        }
+        .campaign-header {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #2575fc;
+            margin-bottom: 10px;
+        }
+        .campaign-info p {
+            margin: 8px 0;
+        }
+        /* Progress Bar */
+        .progress-bar-container {
+            margin: 15px 0;
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: width 1.5s ease-in-out;
+            width: 0;
+        }
+        .progress-bar-label {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: 700;
+            color: #333;
+            z-index: 1;
+        }
+        .donor-list {
+            margin-top: 10px;
+            border-top: 1px solid #ccc;
+            padding-top: 12px;
+        }
+        .donor-list strong {
+            color: #114080;
+        }
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <span class="brand">HopeCharity</span>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('admin_dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('admin_donor_details') }}">Donor Details</a></li>
+            <li><a href="{{ url_for('admin_ngo_details') }}">NGO Details</a></li>
+            <li><a href="{{ url_for('donation_history') }}">Donations</a></li>
+            <li><a href="{{ url_for('admin_campaigns') }}" class="active">Campaigns</a></li>
+            <li><a href="{{ url_for('admin_transactions') }}">Transactions</a></li>
+            <li><a class="logout-btn" href="{{ url_for('logout') }}">Logout</a></li>
+            <span class="spacer"></span>
+        </ul>
+    </nav>
+
+    <div class="section-blue">
+        <h1>All Campaigns</h1>
+        <div class="underline"></div>
+    </div>
+
+    <div class="container">
+        {% if campaigns %}
+            {% for campaign in campaigns %}
+            <div class="campaign-card" data-card-index="{{ loop.index0 }}">
+                <div class="campaign-header">{{ campaign.name }}</div>
+                <div class="campaign-info">
+                    <p><strong>Purpose:</strong> {{ campaign.purpose }}</p>
+                    <p><strong>Target Amount:</strong> ₹{{ campaign.target_amount }}</p>
+                    <p><strong>Amount Collected:</strong> ₹{{ campaign.amount_collected or 0 }}</p>
+                    
+                    <!-- Progress Bar -->
+                    {% set collected = campaign.amount_collected or 0 %}
+                    {% set target = campaign.target_amount %}
+                    {% set progress = (collected / target * 100) if target > 0 else 0 %}
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-label">
+                            ₹{{ collected }} / ₹{{ target }} ({{ progress|round(1) }}%)
+                        </div>
+                        <div class="progress-bar-fill" data-width="{{ progress }}"></div>
+                    </div>
+
+                    <p><strong>Status:</strong> 
+                        {% if campaign.end_date < now %}
+                            <span style="color:red; font-weight:700;">Ended</span>
+                        {% elif campaign.status == 'Blocked' %}
+                            <span style="color:orange; font-weight:700;">Blocked</span>
+                        {% else %}
+                            <span style="color:green; font-weight:700;">Active</span>
+                        {% endif %}
+                    </p>
+                </div>
+
+                <form action="{{ url_for('toggle_campaign_status', campaign_id=campaign.id) }}" method="POST" style="margin-top: 10px;">
+                    {% if campaign.status == 'Active' %}
+                        <button type="submit" class="btn btn-danger">Block</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-success">Unblock</button>
+                    {% endif %}
+                </form>
+
+                <div class="donor-list">
+                    <strong>Donors:</strong>
+                    <ul>
+                        {% if campaign.donations %}
+                            {% for donation in campaign.donations %}
+                                <li>{{ donation.donor.Name }} - ₹{{ donation.amount }} - {{ donation.date.strftime('%d-%m-%Y') }}</li>
+                            {% endfor %}
+                        {% else %}
+                            <li>No donors yet</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align:center; color:#888;">No campaigns found.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const cards = document.querySelectorAll('.campaign-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => card.classList.add('visible'), index * 150);
+            });
+
+            // Animate progress bars
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.progress-bar-fill');
+                progressBars.forEach(bar => {
+                    const width = bar.getAttribute('data-width');
+                    bar.style.width = width + '%';
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>

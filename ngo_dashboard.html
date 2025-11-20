@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NGO Dashboard | HopeCharity</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: Segoe UI, Arial, sans-serif;
+            background: url("{{ url_for('static', filename='images/NGO.png') }}") no-repeat center center fixed;
+            background-size: cover;
+            height: 100%;
+            min-height: 100%;
+        }
+        body {
+            min-height: 100vh;
+            position: relative;
+        }
+        .navbar, .section-blue, .sliding-bar, #notification-area, .contact-box {
+            width: 100vw !important;
+            color: rgb(199, 212, 236);
+            max-width: 100vw !important;
+            min-width: 100vw !important;
+            left: 0 !important; right: 0 !important;
+            position: relative;
+            box-sizing: border-box;
+            margin: 0 !important;
+        }
+        .navbar {
+            background: #1877f2;
+            box-shadow: 0 1px 18px rgba(46,65,94,0.12);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            height: 74px;
+        }
+        .navbar .brand { font-weight: bold; color: #fff; font-size: 2.1rem; letter-spacing: 0.5px; margin-right: 32px; }
+        .navbar ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; }
+        .navbar li { margin: 0 22px; display: inline-block; }
+        .navbar a { text-decoration: none; color: #e9f1fb; font-weight: 600; font-size: 1rem; transition: color 0.18s; padding: 3px 0; }
+        .navbar a:hover, .navbar a.active { color: #ffd700; border-bottom: 2.5px solid #ffd700; background: none; }
+        .navbar .spacer { flex: 1; }
+        .navbar .logout-btn { background: #003baa; color: #fff; border-radius: 22px; padding: 8px 22px; font-weight: 700; font-size: 1rem;
+            border: none; cursor: pointer; margin-left: 18px; transition: background 0.15s;}
+        .navbar .logout-btn:hover { background: #0056d6;}
+        #notification-area {
+            position: relative;
+            z-index: 20;
+            text-align: center;
+            padding: 0;
+            margin: 0;
+        }
+        .notification-bar {
+            width: 100vw !important;
+            display: block;
+            border-radius: 0 !important;
+            margin: 0 !important;
+            box-sizing: border-box;
+            padding: 10px 0;
+            font-weight: 500;
+            font-size: 1.09rem;
+        }
+        .blink { animation: blinker 1.08s linear infinite alternate;}
+        @keyframes blinker { 0%, 70% { opacity: 1; } 100% { opacity: .22; }}
+        .notification-bar.approved { background: #dbffe7; color: #167247; border-left: 8px solid #1dab4a;}
+        .notification-bar.rejected { background: #ffe5e5; color: #b81f24; border-left: 8px solid #e25a54;}
+        .notification-bar.pending  { background: #fffbe5; color: #897a17; border-left: 8px solid #ffe65a;}
+        .sliding-bar {
+            background: #1dab4a;
+            color: #fff;
+            font-weight: 600;
+            height: 42px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .sliding-inner {
+            display: inline-block;
+            white-space: nowrap;
+            animation: slideLeft 12s linear infinite;
+            font-size: 1.11rem;
+            padding-left: 100vw;
+        }
+        @keyframes slideLeft {
+            0% { transform: translateX(0);}
+            100% { transform: translateX(-110%);}
+        }
+        .section-blue { background: hsla(218, 97%, 57%, 0.667); padding: 38px 0 24px 0; text-align: center; margin-bottom: 32px; box-sizing: border-box;}
+        .section-blue h1 { color: white; font-size: 2.0rem; font-weight: 600; margin-bottom: 4px; letter-spacing: 0.06em;}
+        .section-blue .underline { display: inline-block; background: white; height: 2px; width: 170px; border-radius: 2px; margin: 0 auto;}
+        .glass-dashboard {
+            /* background: rgba(245,247,250,0.87); */
+            width: 1305px;
+            max-width: 98vw;
+            margin: 10px auto 48px auto;
+            border-radius: 30px;
+            min-height: 530px;
+            box-shadow: 0 4px 34px #112a5344;
+            padding: 42px 34px 32px 34px;
+        }
+        .dashboard-cards {
+            display: flex;
+            gap: 30px;
+            justify-content: left;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+        .dashboard-card { flex: 1 1 170px; background: white; border-radius: 0px; min-width: 170px; max-width: 210px;
+            padding: 28px 18px; box-shadow: 0 6px 36px #1985d220, 0 1.5px 0px #8acfef18; font-size: 1.3rem; text-align: center;
+            opacity: 0; transform: translateY(40px); animation: fadeSlideUp 0.7s forwards;}
+        .dashboard-card:nth-child(1) { animation-delay: 0.16s;}
+        .dashboard-card:nth-child(2) { animation-delay: 0.32s;}
+        @keyframes fadeSlideUp { to { opacity: 1; transform: translateY(0);}}
+        .dashboard-card strong { display: block; margin-top: 7px; color: #1877f2; font-size: 2rem; letter-spacing: 1px;}
+        /* Contact info bar at PAGE END */
+        .contact-box {
+            background: hsl(220, 15%, 80%);
+            max-width: 100vw !important;
+            padding: 18px 44px 22px 8px;
+            box-shadow: 0 2px 24px #1976d210, 0 1.5px 0px #bee5fd55;
+            text-align: right;
+            margin: 0;
+            /* position: fixed; */
+            bottom: 0;
+            right: 0;
+            left: 0;
+            z-index: 900;
+            border-radius: 0;
+        }
+        .contact-box .label {
+            font-weight: 600;
+            color: #1878f2;
+            font-size: 1.18rem;
+            letter-spacing: 0.08em;
+            margin-bottom: 9px;
+        }
+        .contact-box .value {
+            font-size: 1.07rem;
+            color: #154482;
+        }
+        @media (max-width: 1350px) {
+            .glass-dashboard { width: 98vw; }
+        }
+        @media (max-width: 700px) {
+            .glass-dashboard { padding: 4vw 1vw 40vw 1vw;}
+            .contact-box { font-size: 0.97rem; padding-right: 6px;}
+        }
+        .sliding-bar {
+    background: #1dab4a;
+    color: #fff;
+    font-weight: 600;
+    height: 60px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100vw !important;
+    padding: 0;
+    box-sizing: border-box;
+}
+.sliding-row {
+    display: flex;
+    align-items: center;
+    animation: slideRow 20s linear infinite;
+    gap: 60px;
+}
+@keyframes slideRow {
+    0%   { transform: translateX(100vw);}
+    100% { transform: translateX(-100vw);}
+}
+.slide-campaign {
+    display: flex;
+    align-items: center;
+    margin-right: 60px; /* space between campaigns */
+}
+.campaign-img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 9px;
+    margin-right: 16px;
+    border: 2px solid #fff;
+    background: #eaf2fe;
+    box-shadow: 0 0 4px #1dab4a16;
+}
+.campaign-title {
+    font-size: 1.11rem;
+    margin-right: 7px;
+    font-weight: 600;
+}
+.campaign-status {
+    font-size: 0.99rem;
+    margin-left: 3px;
+    color: #ffe65a;
+    font-weight: 500;
+}
+
+    </style>
+</head>
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <span class="brand">HopeCharity</span>
+        <ul>
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('ngo_dashboard') }}" class="active">Dashboard</a></li>
+            <li><a href="{{ url_for('create_campaign') }}">Add Campaigns</a></li>
+            <li><a href="{{ url_for('ngo_campaigns') }}">Campaigns</a></li>
+            <li><a href="{{ url_for('request_donation') }}">Request Donation</a></li>
+            <li><a href="{{ url_for('ngo_received_donations') }}">Received Donations</a></li>
+            <li><a href="{{ url_for('ngo_transactions') }}">Transactions</a></li>
+            <li><a class="logout-btn" href="{{ url_for('logout') }}">Logout</a></li>
+            <span class="spacer"></span>
+        </ul>
+    </nav>
+
+    <!-- Flashed notification messages as full-width blinking bars -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div id="notification-area">
+          {% for category, message in messages %}
+            <div class="blink notification-bar {{ category }}">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+
+
+
+
+    <div class="section-blue">
+        <h1>Welcome, {{ profile.name if profile else 'NGO' }}</h1>
+        <div class="underline"></div>
+    </div>
+{% if campaigns %}
+<div class="sliding-bar">
+  <div class="sliding-row">
+    {% for camp in campaigns %}
+      <div class="slide-campaign">
+        <img src="{{ url_for('static', filename=camp.image) if camp.image else url_for('static', filename='images/hrlp.png') }}" alt="Campaign" class="campaign-img">
+        <span class="campaign-title">{{ camp.title }}</span>
+        <span class="campaign-status">( {{ camp.status|capitalize }} )</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+    
+                <!-- Sliding ticker of ongoing campaigns, below notification area -->
+   
+<div class="glass-dashboard">
+        <!-- Animated Stats Cards (no request/volunteers card) -->
+        <div class="dashboard-cards">
+            <div class="dashboard-card">
+                Total Donations
+                <strong>
+                  ₹<span id="donation-count">{{ total_donations or 0 }}</span>
+                </strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Us Section (fixed to extreme end of page, right-justified)-->
+    <div class="contact-box">
+        <div class="label">Contact Information</div>
+        <div class="value">
+            Email: {{ profile.email if profile and profile.email else 'Not Provided' }}<br>
+            Phone: {{ profile.phone if profile and profile.phone else 'Not Provided' }}<br>
+            Address: {{ profile.address if profile and profile.address else 'Not Provided' }}
+        </div>
+    </div>
+
+    <script>
+      // Animated donation counter
+      function animateValue(id, start, end, duration) {
+        if (start === end) return;
+        var range = end - start, current = start, increment = (end > start) ? 1 : -1,
+            stepTime = Math.abs(Math.floor(duration / range)), obj = document.getElementById(id);
+        var timer = setInterval(function() {
+          current += increment;
+          obj.textContent = current;
+          if (current == end) clearInterval(timer);
+        }, stepTime);
+      }
+      document.addEventListener("DOMContentLoaded", function() {
+        var donationEnd = parseInt(document.getElementById("donation-count").textContent) || 0;
+        animateValue("donation-count", 0, donationEnd, 0.001);
+      });
+    </script>
+</body>
+</html>

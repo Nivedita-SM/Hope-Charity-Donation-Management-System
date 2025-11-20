@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Donation Tracking</title>
+</head>
+<body>
+  <h2>Track Donation Location</h2>
+  <div id="map" style="height:400px; width:100%;"></div>
+
+<script>
+// function initMap() {
+//   var location = {
+//     lat: {{ donation.current_lat|default(0) }},
+//     lng: {{ donation.current_lng|default(0) }}
+//   };
+  var map = new google.maps.Map(document.getElementById('map'), {zoom: 15, center: location});
+  var marker = new google.maps.Marker({position: location, map: map});
+
+</script>
+
+
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&callback=initMap" async defer></script>
+</body>
+</html>

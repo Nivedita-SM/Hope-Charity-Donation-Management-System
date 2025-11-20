@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Donations | HopeCharity</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      margin:0; padding:0; font-family:'Segoe UI',Arial,sans-serif; min-height:100vh;
+      background:#f9fafb;
+    }
+    /* NAVBAR - Exact match from donate.html */
+    .navbar {
+      max-width: 1305px; position: relative; left: 50%; right: 50%;
+      margin-left: -50vw; margin-right: -50vw;
+      background: #1877f2; box-shadow: 0 1px 18px rgba(46,65,94,0.12); z-index: 10;
+      display: flex; align-items: center; padding: 0 30px; height: 74px; border-radius: 0;
+    }
+    .navbar .brand {
+      font-weight: bold; color: #fff; font-size: 2.1rem; letter-spacing: 0.5px; margin-right: 32px;
+    }
+    .navbar ul {
+      list-style: none; margin: 0; padding: 0; display: flex; align-items: center;
+    }
+    .navbar li {
+      margin: 0 22px; display: inline-block;
+    }
+    .navbar a {
+      text-decoration: none; color: #e9f1fb; font-weight: 600; font-size: 1rem; transition: color 0.18s; padding: 3px 0;
+    }
+    .navbar a:hover,
+    .navbar a.active {
+      color: #ffd700; border-bottom: 2.5px solid #ffd700;
+    }
+    .navbar .spacer { flex:1; }
+    .navbar .logout-btn {
+      background: #003baa; color: #fff; border-radius: 22px; padding: 8px 22px; font-weight: 600;
+      text-transform: uppercase; font-size: 1rem; border: none; transition: background 0.2s;
+    }
+    .navbar .logout-btn:hover { background: #00216b; }
+
+    .table-animate tbody tr {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s, transform 0.7s;
+    }
+    .table-animate tbody tr.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .summary-slideup {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s 0.5s, transform 0.7s 0.5s;
+    }
+    .summary-slideup.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .btn-animated {
+      transition: transform 0.2s;
+    }
+    .btn-animated:hover {
+      transform: scale(1.15);
+    }
+    .glass-dashboard {
+      background: linear-gradient(135deg, rgba(130,180,255,0.74) 0%, rgba(255,255,255,0.71) 100%);
+      border-radius: 0px;
+      box-shadow: 0 6px 28px rgba(44,68,150,0.19);
+      padding: 38px 32px 30px 32px;
+      margin: 36px auto;
+      max-width: 1280px;
+      min-height: 70vh;
+      position: relative;
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      z-index: 2;
+    }
+    .glass-dashboard > *:not(:last-child) {
+      margin-bottom: 32px;
+    }
+    .glass-dashboard.fullscreen {
+      max-width: 100vw;
+      min-height: 95vh;
+      border-radius: 0;
+    }
+    .glass-dashboard.tint {
+      background: linear-gradient(120deg, rgba(94,166,255,0.31), rgba(245,251,255,0.82));
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg">
+    <span class="brand">HopeCharity</span>
+    <ul class="nav" style="gap:18px;margin-bottom:0;">
+      <li class="nav-item"> <a class="nav-link" href="{{ url_for('home') }}">HOME</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('donate') }}">Donate</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('donor_active_campaigns') }}">Active Campaigns</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('donation_request') }}">Donation Request</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('donor_transactions') }}">My Donations</a></li>
+      <li class="spacer"></li>
+      <li class="nav-item"><a class="logout-btn btn" href="/logout">Logout</a></li>
+    </ul>
+  </nav>
+  <div class="glass-dashboard">
+    <div class="container my-5">
+      <h2 class="mb-4 text-center">My Donations</h2>
+      <table class="table table-striped table-animate">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>NGO</th>
+            <th>Campaign</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Receipt</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for txn in transactions %}
+          <tr>
+            <td>{{ txn.id }}</td>
+            <td>{{ txn.date.strftime('%d-%m-%Y') }}</td>
+            <td>{{ txn.ngo_name }}</td>
+            <td>{{ txn.campaign_label }}</td>
+            <td>{{ txn.amount }}</td>
+            <td>{{ txn.status }}</td>
+            <td>
+              <a href="{{ url_for('download_receipt', donation_id=txn.id) }}" class="btn btn-sm btn-outline-primary btn-animated">Download</a>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if transactions|length == 0 %}
+          <tr>
+            <td colspan="7" class="text-center text-muted">No transactions found.</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+      <div class="mt-3 summary-slideup text-center">
+        <strong>Total Transactions:</strong> {{ transactions|length }}<br>
+        <strong>Total Amount:</strong> ₹{{ total }}
+      </div>
+    </div>
+  </div>
+  <script>
+    // Animate rows one by one
+    document.addEventListener("DOMContentLoaded", function() {
+      let rows = document.querySelectorAll('.table-animate tbody tr');
+      rows.forEach((row, idx) => {
+        setTimeout(() => row.classList.add('visible'), 120 * idx);
+      });
+      setTimeout(() => {
+        let summary = document.querySelector('.summary-slideup');
+        if(summary) summary.classList.add('visible');
+      }, 160 * rows.length + 300);
+    });
+  </script>
+</body>
+</html>
